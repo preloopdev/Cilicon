@@ -13,7 +13,9 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Select Xcode version
         run: sudo xcodes select 26.1.1
@@ -54,10 +56,12 @@ jobs:
           fi
 
       - name: Create ZIP Archive
-        run: ditto -c -k --keepParent Cilicon.xcarchive/Products/Applications/Cilicon.app "${{ steps.zipname.outputs.name }}"
+        run: ditto -c -k --keepParent Cilicon.xcarchive/Products/Applications/Cilicon.app "${STEPS_ZIPNAME_OUTPUTS_NAME}"
+        env:
+          STEPS_ZIPNAME_OUTPUTS_NAME: ${{ steps.zipname.outputs.name }}
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: "${{ steps.zipname.outputs.name }}"
           path: "${{ steps.zipname.outputs.name }}"
@@ -66,4 +70,6 @@ jobs:
         if: ${{ github.event_name == 'release' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.zipname.outputs.name }}"
+          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
+          STEPS_ZIPNAME_OUTPUTS_NAME: ${{ steps.zipname.outputs.name }}
+        run: gh release upload "${GITHUB_EVENT_RELEASE_TAG_NAME}" "${STEPS_ZIPNAME_OUTPUTS_NAME}"
